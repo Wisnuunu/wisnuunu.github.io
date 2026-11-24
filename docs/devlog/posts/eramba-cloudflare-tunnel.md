@@ -2,15 +2,14 @@
 title: "Publishing a Local Eramba Docker Instance with Cloudflare Tunnel"
 date: 2026-11-23
 tags: [eramba, docker, cloudflare, tunnel, self-hosting, devlog]
-summary: "Starting from a working local Eramba stack: publish it through Cloudflare Tunnel, why that beats pointing a domain at a port-forwarded web service, and the gotchas I hit along the way."
+summary: "Putting an existing Eramba Docker stack behind a remotely-managed Cloudflare Tunnel: shared Docker network, DNS route, origin TLS, and the one env var that matters."
 ---
 
 # Publishing a Local Eramba Docker Instance with Cloudflare Tunnel
 
-I already had Eramba running locally in Docker. The application was healthy, the database was up, and I could reach it at `https://localhost:8443`. The remaining problem was exposure: I wanted a normal public URL — `https://eramba.example.com`
-— without turning my home server into a publicly reachable web host.
+I already had Eramba running locally in Docker. The application was healthy, the database was up, and I could reach it at `https://localhost:8443`. The remaining problem was exposure: I wanted a normal public URL, `https://eramba.example.com`, without opening inbound ports or advertising my home IP. The same origin also has to serve Eramba's MCP endpoint, so pointing the tunnel straight at the app was not going to be enough.
 
-This devlog starts **after** the Eramba install. If you need the installation itself, use the [official Eramba Docker guide][eramba-guide]. Here I only cover putting an existing stack behind an existing Cloudflare Tunnel, why I chose that over the usual "point a domain at my web service" setup, and what I learned while doing it.
+This devlog starts **after** the Eramba install. If you need the installation itself, use the [official Eramba Docker guide](https://www.eramba.org/learning/courses/12/episodes/274). Here I only cover putting an existing stack behind an existing Cloudflare Tunnel, why I chose that over port forwarding, and what I learned while doing it.
 
 ---
 
@@ -18,16 +17,17 @@ This devlog starts **after** the Eramba install. If you need the installation it
 
 **In scope**
 
-- Attaching Eramba's public edge container to the shared Docker network used by the tunnel.
-- Creating the DNS route and the public hostname for `eramba.example.com`.
-- Setting Eramba's public origin so generated URLs and OAuth/MCP metadata match   the real URL.
+- Attaching Eramba's edge container to the shared Docker network used by the tunnel.
+- Creating the route and public hostname for `eramba.example.com`.
+- Setting Eramba's public origin so generated URLs and OAuth/MCP metadata match the real URL.
 - Verifying the route and describing the update path.
 
 **Out of scope**
 
 - Installing Eramba, creating its database, or applying a licence.
-- Deep OAuth/MCP internals. I only cover the one environment variable that   matters for this setup.
-- Full backup/restore and recovery procedures — those live in the operational runbook in the server repo.
+- Deep OAuth/MCP internals. I only cover the one environment variable that matters here.
+- Backup, restore, and recovery procedures; those live in the operational runbook in the server repo.
+- Cloudflare Access/WAF policy design. The tunnel publishes the app; it does not authenticate anyone.
 
 The end state is:
 
@@ -43,20 +43,24 @@ cloudflared container  ── tunnel-net ──▶ public_proxy (Caddy)
                                           └── MCP endpoints
 ```
 
-Everything else — MySQL, Redis, `eramba`, `cron`, and the trigger runner — stays on private Compose networks. Only Caddy is reachable from the tunnel.
+Everything else — MySQL, Redis, `eramba`, `cron`, `triggers_caddy`, and `mcp_server` — stays on private Compose networks. Only `public_proxy` (Caddy) is reachable from the tunnel.
 
 ![Eramba and cloudflared on the shared tunnel network](/images/devlog/eramba-cloudflare-tunnel/tunnel-network.png)
 
-
 ---
 
-## 2. Why a tunnel instead of a regular domain pointing at a web service?
+## 2. Why a tunnel instead of port forwarding?
 
-The conventional approach is: point an `A` record at your server's public IP, forward ports 80/443 on the router, run Nginx/Caddy/Traefik as a reverse proxy, and renew certificates. That works, but it makes the origin itself part of the public attack surface.
+The conventional approach is: point an `A` record at your server's public IP, forward ports 80/443 on the router, run Nginx/Caddy/Traefik as a reverse proxy, and renew certificates. That works, but it makes the origin part of the public attack surface, and it assumes an address that a home connection does not have.
 
-Cloudflare Tunnel flips the direction. `cloudflared` opens an **outbound** connection to Cloudflare, and Cloudflare routes the hostname back over that connection. No inbound port has to be opened on the server or router.
+Cloudflare Tunnel flips the direction. `cloudflared` opens an **outbound** connection to Cloudflare, and Cloudflare routes the hostname back over that connection. No inbound port is opened on the server or router; the only network requirement is outbound UDP `7844`.
 
-Because it runs on a home server with a dynamic public IP, Cloudflare Tunnel lets me reach it from the internet without port forwarding or DDNS—and because cloudflared initiates outbound connections, my home IP stays hidden instead of being directly scannable. That said, it isn't a free lunch: traffic still passes through Cloudflare's edge (meaning Cloudflare terminates public TLS and can inspect unencrypted traffic at the edge unless end-to-end TLS is enforced on the internal hop), and you're taking on a dependency on Cloudflare's control plane and edge network—plus potential limitations around non-HTTP protocols, throughput/bandwidth ceilings depending on your plan, and DNS needing to live on Cloudflare.
+That gives me a stable public hostname without port forwarding or DDNS, and my home IP is never advertised. It is not a free lunch, though:
+
+- **Cloudflare sees the traffic.** Public TLS terminates at Cloudflare's edge, so Cloudflare can read request contents in plaintext. TLS on the `cloudflared → Caddy` hop protects the LAN, not the traffic from Cloudflare.
+- **You depend on their control plane.** If the tunnel or the Cloudflare account is unavailable, so is the app.
+- **Dashboard routes are HTTP-centric.** The connector handles TCP and SSH fine, but a published web app stays on HTTP hostnames.
+- **DNS has to live on Cloudflare**, and throughput is bounded by the tunnel and your plan.
 
 ---
 
@@ -79,6 +83,8 @@ stays on `app_internal`, `triggers_net`, or `host_access`:
 services:
   public_proxy:
     image: caddy:2.8-alpine
+    ports:
+      - "8443:443"   # local access at https://localhost:8443; not needed for the tunnel
     # ...
     networks:
       - app_internal
@@ -94,39 +100,30 @@ networks:
     external: true
 ```
 
-This is the same pattern used by the other stacks: cloudflared only needs to reach the edge service. It should not be able to dial MySQL or Redis by service name just because they happen to be in the same project.
+This is the same pattern used by the other stacks: cloudflared only needs to reach the edge service. It should not be able to dial MySQL, Redis, or `mcp_server` by service name just because they happen to be in the same project.
 
 ![public_proxy attached to tunnel-net](/images/devlog/eramba-cloudflare-tunnel/compose-network.png)
 
-### 3.2 Create the DNS route
+### 3.2 Add the route (DNS and public hostname in one step)
 
-Instead of running `cloudflared tunnel route dns` from the CLI—which requires logging in locally to pull an account certificate (`cert.pem`)— I created the route directly through the Cloudflare dashboard. Because this tunnel is **remotely managed** in Cloudflare Zero Trust, adding a Public Hostname under the tunnel's configuration automatically provisions the proxied `CNAME` record in DNS for you.
+I skipped `cloudflared tunnel route dns` because it wants a local login that pulls an account certificate (`cert.pem`). Because my tunnel is **remotely managed** from the Cloudflare Zero Trust dashboard, adding a public hostname there does both halves of the job: it provisions the proxied DNS record *and* maps the hostname to a service.
 
-Under **Zero Trust > Networks > Tunnels**, select your tunnel, open the **Public Hostname** tab, and add `eramba.example.com`. Under the hood, Cloudflare creates a DNS record equivalent to:
-
-```text
-eramba.example.com.   CNAME   <tunnel-id>.cfargotunnel.com
-```
-
-### 3.3 Add the public hostname
-
-Here is the part that need to pay attention, My tunnel is **remotely managed** from the Cloudflare Zero Trust dashboard. Even though the repo has a `docker/cloudflared/config.yml`, the connector logs showed:
-
-```text
-INF Updated to new configuration config="..." version=6
-```
-
-That means the dashboard config is the source of truth; the local YAML is effectively a reference/fallback. I added the route in **Zero Trust → Networks → Tunnels → srv → Public Hostname**:
+In **Zero Trust → Networks → Tunnels**, select the tunnel, open the **Routes** tab (some dashboards still label it **Public Hostname**), and choose **Add route**:
 
 - Subdomain: `eramba`
 - Domain: `example.com`
 - Path: empty
 - Service type: `HTTPS`
 - URL: `public_proxy:443`
-- Additional application settings → TLS → **Disable TLS certificate
-  verification: On**
+- Additional application settings → TLS → **Disable TLS certificate verification: On**
 
-The last setting is needed because the bundled Eramba/Caddy certificate is a local development certificate. It is valid for names like `localhost` and `eramba`, not `eramba.example.com`. This only disables verification for the internal `cloudflared → Caddy` hop; the public browser-to-Cloudflare leg still uses a normal public certificate.
+Under the hood, that creates a DNS record equivalent to:
+
+```text
+eramba.example.com.   CNAME   <tunnel-id>.cfargotunnel.com
+```
+
+The TLS setting is needed because the bundled Eramba/Caddy certificate is a local development certificate. It is valid for names like `localhost` and `eramba`, not `eramba.example.com`. This only disables verification for the internal `cloudflared → Caddy` hop; the public browser-to-Cloudflare leg still uses a normal public certificate.
 
 If your tunnel is locally managed instead, the equivalent ingress rule is:
 
@@ -138,11 +135,19 @@ ingress:
   - service: http_status:404
 ```
 
+The dashboard is authoritative for this tunnel. Even though the repo has a `docker/cloudflared/config.yml`, the connector logs showed which configuration actually won:
+
+```text
+INF Updated to new configuration config="..." version=6
+```
+
+With remote management the local YAML is not read at all — it is documentation, not a fallback.
+
 ![Cloudflare public hostname route](/images/devlog/eramba-cloudflare-tunnel/public-hostname.png)
 
-### 3.4 Tell Eramba its public origin
+### 3.3 Tell Eramba its public origin
 
-Eramba derives OAuth issuer/resource URLs and MCP metadata from `PUBLIC_ADDRESS`. Leaving it as `https://localhost:8443` produced incorrect redirects and brittle app behaviour, so I changed `docker/eramba/.env`:
+Eramba derives OAuth issuer/resource URLs and MCP metadata from `PUBLIC_ADDRESS`. Left at `https://localhost:8443`, OAuth redirects and the MCP metadata kept pointing at an address users could not reach, so I changed `docker/eramba/.env`:
 
 ```dotenv
 PUBLIC_ADDRESS=https://eramba.example.com
@@ -155,35 +160,39 @@ cd docker/eramba
 docker compose up -d
 ```
 
+Compose recreates containers whose environment changed; add `--force-recreate` if you want to be certain.
+
 ---
 
 ## 4. Verification
 
-I checked three layers: Docker connectivity, tunnel reload, and the public URL.
+I checked four things: container connectivity, config validity, connector reload, and the public URL.
 
 ```bash
-# 1. Both containers should be on tunnel-net
+# 1. cloudflared and public_proxy should both appear
 docker network inspect tunnel-net --format '{{range .Containers}}{{.Name}} {{end}}'
 
-# 2. Compose config should validate before restarting anything
+# 2. Compose config should still validate before restarting anything
 docker compose -f docker/eramba/docker-compose.yml config --quiet
 
-# 3. Tunnel should have picked up the dashboard route
+# 3. The connector should have picked up the dashboard route
 docker logs cloudflared | tail -20
 ```
 
 Then from outside the network:
 
 ```bash
-curl -fsSI https://eramba.example.com/
-curl -fsS  https://eramba.example.com/.well-known/oauth-protected-resource/mcp
+# Expect a 200 or 302 from the public hostname
+curl -fsS -o /dev/null -w '%{http_code}\n' https://eramba.example.com/
+
+# Expect JSON whose "resource" is your public origin
+curl -fsS https://eramba.example.com/.well-known/oauth-protected-resource/mcp
 ```
 
-Finally I opened the hostname in a browser and logged in. The UI and `/mcp` share the same origin because both go through Caddy — pointing the tunnel straight at `https://eramba:8443` would have worked for the UI but made the MCP metadata inconsistent.
+Finally I opened the hostname in a browser and logged in. The UI and `/mcp` share the same origin because both go through Caddy. Pointing the tunnel straight at `https://eramba:8443` bypasses Caddy: the UI would load, but `/mcp` would not be on that origin and MCP discovery would break.
 
-> 📷 Screenshot placeholder — Eramba login page loaded through
-> `https://eramba.example.com`.
-> Save as `docs/public/images/devlog/eramba-cloudflare-tunnel/eramba-login-via-tunnel.png`.
+The tunnel only publishes the app. Authentication is still Eramba's own login; if you want SSO in front of it, add a Cloudflare Access application at this point (out of scope here).
+
 ![Eramba login through the tunnel hostname](/images/devlog/eramba-cloudflare-tunnel/eramba-login-via-tunnel.png)
 
 ---
@@ -195,7 +204,7 @@ The update procedure is intentionally boring:
 ```bash
 cd docker/eramba
 
-# 1. Stop the stack and back up db-data / app / data volumes first
+# 1. Back up the db-data, app, and data volumes first (commands in the server runbook)
 docker compose down
 
 # 2. Pull new images and recreate containers
@@ -206,7 +215,7 @@ docker compose up -d
 docker compose logs -f eramba cron public_proxy mcp_server
 ```
 
-For routine updates this is enough. For major **image-switch** releases, follow Eramba's own release notes — their guide warns that those upgrades must be applied sequentially rather than jumping straight to the latest image.
+For routine updates this is enough. For major **image-switch** releases, follow Eramba's release notes: apply each intermediate release in order instead of jumping straight to `latest`.
 
 Tunnel-side changes are different: dashboard routes are applied automatically, while local `config.yml` changes need the connector recreated:
 
@@ -218,14 +227,11 @@ docker compose -f docker/cloudflared/docker-compose.yml up -d --force-recreate
 
 ## 6. Lessons learned
 
-- **Check who owns the tunnel config first.** I assumed the YAML in the repo   was authoritative. It was not; the connector was remotely managed and the dashboard won. The `Updated to new configuration` log line was the clue. - **DNS and ingress are two halves of the route.** One creates the CNAME; the other maps the hostname to a service. Missing either produces a confusing
-  failure.
-- **Put only the edge container on the shared network.** `public_proxy` needs to be discoverable as `public_proxy`; MySQL and Redis do not need to be visible to every tunnel consumer.
+- **Check who owns the tunnel config first.** I assumed the YAML in the repo was authoritative. It was not; the connector was remotely managed and the dashboard won. The `Updated to new configuration` log line was the clue.
+- **DNS and ingress are two halves of one route.** One creates the CNAME; the other maps the hostname to a service. A public hostname in the dashboard does both; missing either half produces a confusing failure.
 - **Edge TLS and origin TLS are different problems.** Cloudflare handles the public certificate. The internal hop still needs a certificate, or an explicit `noTLSVerify` / *Disable TLS certificate verification* setting.
-- **Caddy is the right ingress target here.** It already serves both the UI and `/mcp`, so one public origin keeps cookies, OAuth metadata, and MCP discovery consistent.
 - **`PUBLIC_ADDRESS` is not cosmetic.** It must match the URL users actually type; otherwise redirects and generated metadata point back to localhost.
-- **Compose file naming affects automation.** My helper scripts only glob `docker-compose.yml`, so I renamed the vendored `docker-compose.simple-install.yml` to match rather than silently leaving the stack unmanaged.
-- **Service names are the hostnames across Compose projects.** Once both containers share `tunnel-net`, `public_proxy:443` resolves without IP addresses, hard-coded hosts, or extra DNS entries.
+- **Put only the edge container on the shared network.** `public_proxy` needs to be discoverable as `public_proxy`; MySQL and Redis do not need to be visible to every tunnel consumer.
 
 ---
 
@@ -239,4 +245,3 @@ docker compose -f docker/cloudflared/docker-compose.yml up -d --force-recreate
 6. Docker — *Networking in Compose* (external networks and service discovery): <https://docs.docker.com/compose/how-tos/networking/>
 7. Eramba — *Docker Installation* guide: <https://www.eramba.org/learning/courses/12/episodes/274>
 8. Eramba — Docker repository: <https://github.com/eramba/docker>
-9. Caddy — `reverse_proxy` directive: <https://caddyserver.com/docs/caddyfile/directives/reverse_proxy>
