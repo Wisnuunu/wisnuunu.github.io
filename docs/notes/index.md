@@ -14,6 +14,7 @@ docs/notes/
 ├── frontend/       ← e.g. Frontend
 ├── backend/        ← e.g. Backend & APIs
 ├── devops/         ← e.g. DevOps & Tooling
+├── security/       ← e.g. Security & Compliance
 └── engineering/    ← e.g. Engineering practices
 ```
 
@@ -25,6 +26,9 @@ docs/notes/
 
 ### DevOps & Tooling
 - Coming soon.
+
+### Security & Compliance
+- [Bagian 1 — Menyiapkan Implementasi ISO/IEC 27001: Peta Jalan, Dependensi, Keluaran, dan Outcome](/notes/security/iso-27001-01-peta-jalan)
 
 ### Engineering practices
 - Coming soon.
