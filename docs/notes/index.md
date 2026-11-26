@@ -28,7 +28,7 @@ docs/notes/
 - Coming soon.
 
 ### Security & Compliance
-- [Bagian 1 — Menyiapkan Implementasi ISO/IEC 27001: Peta Jalan, Dependensi, Keluaran, dan Outcome](/notes/security/iso-27001-01-peta-jalan)
+- [Implementasi ISO/IEC 27001 (Bagian 1): Peta Jalan Persiapan, Dependensi, Output, dan Otomasi ISMS](/notes/security/iso-27001-01-peta-jalan)
 
 ### Engineering practices
 - Coming soon.
