@@ -10,7 +10,7 @@ description: "Pembahasan mengenai fase persiapan implementasi ISO/IEC 27001:2022
 
 ## Abstrak
 
-Implementasi Sistem Manajemen Keamanan Informasi atau *Information Security Management System* (ISMS) berbasis standar **ISO/IEC 27001:2022** sering kali dianggap sebagai proyek yang kompleks, birokratis, dan memakan waktu lama. Padahal, keberhasilan sertifikasi maupun efektivitas keamanan informasi sangat ditentukan oleh ketepatan pada fase persiapan awal. Artikel ini merupakan bagian pertama dari seri Implementasi ISO/IEC 27001. Fokusnya dibatasi pada fase persiapan (*Plan*), yaitu membahas *framework* persiapan implementasi secara sistematis namun sederhana. Pembahasan difokuskan pada empat pilar utama manajemen proyek ISMS: *timeline* kegiatan, keterkaitan (*dependensi*) antaraktivitas, klasifikasi keluaran (*output*) berupa informasi terdokumentasi wajib dan dokumen pendukung, serta hasil akhir (*outcome*) yang diharapkan. Pada bagian akhir, artikel ini juga menguraikan bagaimana proses tata kelola ISMS yang cenderung administratif dapat diotomasi secara terstruktur menggunakan perangkat lunak *Governance, Risk, and Compliance* (GRC) sumber terbuka, yaitu **Eramba Community Edition**.
+Implementasi Sistem Manajemen Keamanan Informasi atau *Information Security Management System* (ISMS) berbasis standar **ISO/IEC 27001:2022** mencakup aktivitas pada Klausul 4–10 dan memerlukan urutan kerja yang jelas. Fase persiapan menetapkan ruang lingkup, konteks, dan dasar penilaian risiko sebelum tahap berikutnya. Artikel ini merupakan bagian pertama dari seri Implementasi ISO/IEC 27001 dan dibatasi pada fase persiapan (*Plan*). Pembahasan mengurutkan empat topik: *timeline* kegiatan, keterkaitan (*dependensi*) antaraktivitas, klasifikasi keluaran (*output*) berupa informasi terdokumentasi wajib dan dokumen pendukung, serta hasil akhir (*outcome*) yang diharapkan. Bagian akhir menjelaskan penggunaan **Eramba Community Edition** untuk mengelola data risiko, kontrol, dan bukti terkait.
 
 **Kata Kunci:** *ISO/IEC 27001:2022, ISMS, Tata Kelola Keamanan Informasi, Manajemen Risiko, Eramba Community.*
 
@@ -18,17 +18,17 @@ Implementasi Sistem Manajemen Keamanan Informasi atau *Information Security Mana
 
 ## 1. Pendahuluan
 
-Di tengah meningkatnya ancaman siber dan tuntutan kepatuhan regulasi perlindungan data, organisasi membutuhkan pendekatan yang terstruktur untuk melindungi aset informasinya. **ISO/IEC 27001:2022** hadir sebagai standar internasional yang menetapkan persyaratan dalam membangun, menerapkan, memelihara, dan meningkatkan ISMS secara berkelanjutan (ISO/IEC, 2022a).
+Organisasi yang mengelola aset informasi memerlukan pendekatan terstruktur untuk melindungi aset tersebut. **ISO/IEC 27001:2022** menetapkan persyaratan untuk membangun, menerapkan, memelihara, dan meningkatkan ISMS secara berkelanjutan (ISO/IEC, 2022a).
 
-Namun, dalam praktiknya, banyak inisiatif implementasi ISO 27001 mengalami hambatan di tengah jalan. Literatur praktik menunjukkan bahwa kegagalan tersebut umumnya bukan disebabkan oleh kurangnya teknologi keamanan, melainkan lemahnya perencanaan di fase awal—seperti ruang lingkup (*scope*) yang terlalu luas, tidak dipahaminya urutan ketergantungan antarklausul, hingga menumpuknya dokumen yang tidak relevan dengan kebutuhan bisnis (Calder & Watkins, 2024). Panduan **ISO/IEC 27003:2017**—yang masih menjelaskan ISO/IEC 27001:2013—juga menekankan pentingnya memahami konteks dan persyaratan sebelum menyusun dokumentasi; draf edisi ketiga untuk ISO/IEC 27001:2022 belum diterbitkan pada saat artikel ini ditulis (ISO/IEC, 2017).
+Beberapa hambatan dapat muncul pada fase awal implementasi. Sumber praktik mengaitkan hambatan tersebut dengan ruang lingkup (*scope*) yang terlalu luas, urutan ketergantungan antarklausul yang belum jelas, serta dokumen yang tidak sesuai kebutuhan bisnis (Calder & Watkins, 2024). Panduan **ISO/IEC 27003:2017**—yang masih menjelaskan ISO/IEC 27001:2013—juga menjelaskan perlunya memahami konteks dan persyaratan sebelum menyusun dokumentasi; draf edisi ketiga untuk ISO/IEC 27001:2022 belum diterbitkan pada saat artikel ini ditulis (ISO/IEC, 2017).
 
-Artikel ini disusun sebagai catatan metodologis sekaligus panduan praktis bagi praktisi, akademisi, maupun tim internal yang hendak memulai perjalanan implementasi ISO/IEC 27001.
+Artikel ini disusun sebagai catatan metodologis dan panduan praktis bagi praktisi, akademisi, maupun tim internal yang akan memulai implementasi ISO/IEC 27001.
 
 ---
 
 ## 2. Kerangka Kerja Fase Persiapan Implementasi
 
-Secara konseptual, implementasi ISO/IEC 27001 mengadopsi siklus **PDCA (*Plan-Do-Check-Act*)** yang diterjemahkan ke dalam Klausul 4 hingga Klausul 10. Fase persiapan berada pada tahap **Plan** (Klausul 4, 5, dan 6, dengan Klausul 7 sebagai fondasi penopang). Agar mudah dipahami dan dieksekusi, fase persiapan ini dibagi menjadi **lima tahapan berurutan**. Empat pilar pada Abstrak merujuk pada topik artikel, sedangkan lima tahapan berikut adalah kerangka untuk mengurutkan aktivitas. Annex A memuat 93 kontrol yang dikelompokkan ke dalam empat tema dan menjadi rujukan pada tahap perlakuan risiko (ISO/IEC, 2022b). Amendment 1:2024 juga menambahkan pertimbangan perubahan iklim pada Klausul 4.1 dan 4.2, sehingga analisis konteks perlu menilai apakah isu tersebut relevan bagi organisasi (ISO/IEC, 2022a).
+Secara konseptual, implementasi ISO/IEC 27001 mengadopsi siklus **PDCA (*Plan-Do-Check-Act*)** yang diterjemahkan ke dalam Klausul 4 hingga Klausul 10. Fase persiapan berada pada tahap **Plan** (Klausul 4, 5, dan 6); Klausul 7 dibahas sejauh terkait dokumentasi dan kompetensi. Fase persiapan dibagi menjadi **lima tahapan berurutan**. Empat topik pada Abstrak merujuk pada cakupan artikel, sedangkan lima tahapan berikut adalah kerangka untuk mengurutkan aktivitas. Annex A memuat 93 kontrol yang dikelompokkan ke dalam empat tema dan menjadi rujukan pada tahap perlakuan risiko (ISO/IEC, 2022b). Amendment 1:2024 menambahkan pertimbangan perubahan iklim pada Klausul 4.1 dan 4.2, sehingga analisis konteks perlu menilai apakah isu tersebut relevan bagi organisasi (ISO/IEC, 2022a).
 
 1. **Tahap 1: Inisiasi dan Komitmen Manajemen (Klausul 5)**
 2. **Tahap 2: Penetapan Konteks dan Ruang Lingkup (Klausul 4)**
@@ -40,7 +40,7 @@ Secara konseptual, implementasi ISO/IEC 27001 mengadopsi siklus **PDCA (*Plan-Do
 
 ## 3. Lini Masa (*Timeline*) Kegiatan Persiapan
 
-Sebagai ilustrasi, untuk organisasi menengah dengan satu lokasi utama dan program implementasi selama satu tahun, fase persiapan hingga kesiapan operasional membutuhkan waktu sekitar **12–16 minggu (3–4 bulan)** sebelum memasuki fase operasional penuh (*Do*) dan audit internal (*Check*). Durasi ini bersifat indikatif dan sangat bergantung pada ruang lingkup, ketersediaan sumber daya, serta kompleksitas organisasi (Calder & Watkins, 2024).
+Sebagai ilustrasi, untuk organisasi menengah dengan satu lokasi utama dan program implementasi selama satu tahun, fase persiapan hingga kesiapan operasional membutuhkan waktu sekitar **12–16 minggu (3–4 bulan)** sebelum memasuki fase operasional penuh (*Do*) dan audit internal (*Check*). Durasi ini bersifat indikatif dan bergantung pada ruang lingkup, ketersediaan sumber daya, serta kompleksitas organisasi (Calder & Watkins, 2024).
 
 | Minggu | Tahapan Kegiatan | Fokus Utama | Klausul Terkait |
 | :--- | :--- | :--- | :--- |
@@ -49,13 +49,13 @@ Sebagai ilustrasi, untuk organisasi menengah dengan satu lokasi utama dan progra
 | **Minggu 5–6** | **Kebijakan & Metodologi Risiko** | Penyusunan Kebijakan Keamanan Informasi (*Top-Level Policy*), prosedur kendali dokumen, dan metodologi penilaian risiko. | Klausul 5.2, 6.1.2, 7.5 |
 | **Minggu 7–10** | **Inventarisasi Aset & *Risk Assessment*** | Pemetaan aset informasi, identifikasi ancaman & kerentanan, serta kalkulasi nilai risiko awal. | Klausul 6.1.2; Annex A 5.9 |
 | **Minggu 11–13** | ***Risk Treatment* & *SoA*** | Pemilihan kontrol Annex A (93 kontrol), penyusunan *Statement of Applicability* (SoA), dan *Risk Treatment Plan* (RTP). | Klausul 6.1.3, Annex A |
-| **Minggu 14–16** | **Sasaran Keamanan & Rencana Kerja** | Penetapan sasaran keamanan informasi beserta ukurannya, rencana pelatihan, dan sosialisasi kebijakan ke seluruh karyawan. | Klausul 6.2, 7.1, 7.2, 7.3 |
+| **Minggu 14–16** | **Sasaran Keamanan & Rencana Kerja** | Penetapan sasaran keamanan informasi beserta ukurannya, rencana pelatihan, dan sosialisasi kebijakan kepada karyawan. | Klausul 6.2, 7.1, 7.2, 7.3 |
 
 ---
 
 ## 4. Analisis Dependensi Antarkegiatan
 
-Salah satu kesulitan yang kami alami dalam proyek ISO 27001 adalah mengerjakan dokumen secara paralel tanpa memperhatikan urutan logisnya. Dalam standar ISO/IEC 27001:2022, terdapat **dependensi** proses di mana *output* dari satu tahap menjadi *input* bagi tahap berikutnya. Urutan ini sejalan dengan ISO/IEC 27005:2022 dan ISO 31000:2018 yang menempatkan penetapan konteks serta kriteria risiko sebelum identifikasi dan evaluasi risiko (ISO/IEC, 2022c; ISO, 2018b):
+Dalam praktiknya, urutan aktivitas perlu diperhatikan karena *output* dari satu tahap menjadi *input* bagi tahap berikutnya. Urutan ini sejalan dengan ISO/IEC 27005:2022 dan ISO 31000:2018 yang menempatkan penetapan konteks serta kriteria risiko sebelum identifikasi dan evaluasi risiko (ISO/IEC, 2022c; ISO, 2018b):
 
 ```
 [Komitmen Manajemen (5.1)]
@@ -81,16 +81,16 @@ Salah satu kesulitan yang kami alami dalam proyek ISO 27001 adalah mengerjakan d
 
 Panah menunjukkan arah ketergantungan: keluaran tahap sebelumnya menjadi masukan bagi tahap berikutnya.
 
-### Penjelasan Dependensi Kritis:
-1. **Ruang Lingkup (4.3) bergantung pada Konteks (4.1 & 4.2):** Batasan layanan atau departemen yang masuk ke dalam sertifikasi perlu didefinisikan agar dapat mengetahui kewajiban hukum, kontrak klien, dan ekspektasi pemangku kepentingan.
-2. **Penilaian Risiko (6.1.2) bergantung pada Ruang Lingkup (4.3):** Aset yang dinilai risikonya sebaiknya aset yang berada di dalam *scope* ISMS. Jika *scope* berubah di tengah jalan, seluruh kalkulasi risiko harus diulang.
-3. ***Statement of Applicability* (SoA) bergantung pada Pengendalian Risiko (6.1.3):** SoA bukan sekadar daftar centang 93 kontrol Annex A. Justifikasi mengapa suatu kontrol diterapkan (*included*) atau dikecualikan (*excluded*) berasal dari hasil mitigasi risiko dan kebutuhan kepatuhan.
+### Penjelasan Dependensi:
+1. **Ruang Lingkup (4.3) bergantung pada Konteks (4.1 & 4.2):** Batasan layanan atau departemen yang masuk ke dalam sertifikasi perlu didefinisikan untuk mengidentifikasi kewajiban hukum, kontrak klien, dan ekspektasi pemangku kepentingan.
+2. **Penilaian Risiko (6.1.2) bergantung pada Ruang Lingkup (4.3):** Aset yang dinilai adalah aset yang berada di dalam *scope* ISMS. Jika *scope* berubah, penilaian risiko perlu ditinjau ulang.
+3. ***Statement of Applicability* (SoA) bergantung pada Pengendalian Risiko (6.1.3):** SoA memuat justifikasi penerapan (*included*) atau pengecualian (*excluded*) setiap kontrol Annex A. Justifikasi tersebut berasal dari hasil perlakuan risiko dan kebutuhan kepatuhan.
 
 ---
 
 ## 5. Klasifikasi *Output*: Wajib vs Pendukung
 
-Penerapan ISO/IEC 27001 berarti memastikan bahwa penerapan ISMS terdokumentasi. Hal ini sering memicu resistensi dari tim operasional. Untuk memudahkan pengelolaan bukti dukung, artikel ini membedakan **informasi terdokumentasi yang disyaratkan standar**—yaitu yang harus tersedia sebagai bukti penerapan dan diperiksa auditor—dari **dokumen pendukung** yang tidak diwajibkan secara eksplisit, tetapi membantu operasional dan pembuktian efektivitas. Pembedaan ini merupakan alat praktik, bukan klasifikasi resmi di dalam ISO/IEC 27001:2022.
+Penerapan ISO/IEC 27001 memerlukan informasi terdokumentasi sebagai bukti penerapan. Untuk mengelola bukti dukung, artikel ini membedakan **informasi terdokumentasi yang disyaratkan standar**—yaitu yang harus tersedia dan diperiksa auditor—dari **dokumen pendukung** yang tidak diwajibkan secara eksplisit, tetapi digunakan untuk keperluan operasional atau pembuktian efektivitas. Pembedaan ini merupakan alat praktik, bukan klasifikasi resmi di dalam ISO/IEC 27001:2022.
 
 ### Tabel Klasifikasi *Output* Fase Persiapan
 
@@ -104,52 +104,52 @@ Penerapan ISO/IEC 27001 berarti memastikan bahwa penerapan ISMS terdokumentasi. 
 
 ---
 
-## 6. *Outcome* (Hasil Nyata yang Diharapkan)
+## 6. *Outcome* (Hasil yang Diharapkan)
 
-***Outcome*** yang diharapkan adalah perubahan perilaku, kapabilitas, dan kondisi tata kelola yang dicapai organisasi setelah menyelesaikan fase persiapan:
+Hasil yang diharapkan dari fase persiapan mencakup:
 
-1. **Kejelasan Batasan Tanggung Jawab:** Manajemen puncak dan seluruh pimpinan unit memahami secara eksplisit sistem mana yang dilindungi, siapa pemilik risikonya (*risk owner*), dan bagaimana jalur eskalasi keputusannya.
-2. **Keputusan Keamanan Berbasis Risiko (*Risk-Based Thinking*):** Organisasi tidak lagi membeli solusi keamanan karena tren semata, melainkan berdasarkan tingkat risiko terukur yang memengaruhi kelangsungan bisnis.
-3. **Keselarasan Bisnis dan Kepatuhan:** Kebijakan keamanan informasi selaras dengan tujuan strategis organisasi serta memenuhi regulasi yang berlaku (seperti UU Pelindungan Data Pribadi di Indonesia, UU ITE, atau perjanjian kerahasiaan dengan klien).
-4. **Kesiapan Fondasi Operasional:** Terbangunnya persepsi yang sama di seluruh organisasi terkait klasifikasi informasi, pelaporan insiden, dan disiplin pengelolaan dokumen.
+1. **Kejelasan Batasan Tanggung Jawab:** Manajemen dan pemilik proses memiliki pemahaman yang sama tentang sistem yang dilindungi, pemilik risiko (*risk owner*), dan jalur eskalasi keputusan.
+2. **Keputusan Keamanan Berbasis Risiko (*Risk-Based Thinking*):** Keputusan pengadaan solusi keamanan didasarkan pada hasil penilaian risiko dan dampaknya terhadap kelangsungan bisnis.
+3. **Keselarasan Bisnis dan Kepatuhan:** Kebijakan keamanan informasi selaras dengan tujuan organisasi dan memenuhi regulasi yang berlaku (seperti UU Pelindungan Data Pribadi di Indonesia, UU ITE, atau perjanjian kerahasiaan dengan klien).
+4. **Kesiapan Fondasi Operasional:** Terdapat pemahaman bersama terkait klasifikasi informasi, pelaporan insiden, dan pengelolaan dokumen.
 
-Indikator *outcome* sebaiknya dirancang sebagai bagian dari pengukuran kinerja ISMS dan ditinjau secara berkala, bukan sekadar daftar kegiatan (ISO/IEC, 2016).
+Indikator *outcome* merupakan bagian dari pengukuran kinerja ISMS dan ditinjau secara berkala (ISO/IEC, 2016).
 
 ---
 
 ## 7. Otomasi Proses ISMS Menggunakan *Eramba Community Edition*
 
-Salah satu tantangan dalam mempertahankan ISMS setelah fase persiapan adalah **fragmentasi data**. Ketika *Asset Register*, *Risk Register*, *SoA*, dan jadwal audit dikelola menggunakan puluhan lembar kerja (*spreadsheet*) yang terpisah, risiko ketidakkonsistenan data (*human error*) dan beban administratif meningkat.
+Salah satu tantangan dalam mempertahankan ISMS setelah fase persiapan adalah **fragmentasi data**. Ketika *Asset Register*, *Risk Register*, *SoA*, dan jadwal audit dikelola dalam beberapa berkas *spreadsheet* terpisah, ketidakkonsistenan data dan beban administratif dapat meningkat.
 
-Untuk mengatasi hal tersebut, organisasi dapat memanfaatkan **GRC sumber terbuka** seperti **Eramba Community Edition**. Secara arsitektural, Eramba dirancang mengikuti prinsip relasional yang selaras dengan struktur klausul ISO/IEC 27001:2022 (Eramba, 2026a). Catatan teknis untuk menjalankan Eramba di lingkungan sendiri tersedia di [devlog](/devlog/posts/eramba-cloudflare-tunnel).
+Untuk mengatasi hal tersebut, organisasi dapat menggunakan **GRC sumber terbuka** seperti **Eramba Community Edition**. Eramba menggunakan relasi antar data sehingga risiko, kontrol, kebijakan, dan bukti dapat ditautkan (Eramba, 2026a). Catatan teknis untuk menjalankan Eramba di lingkungan sendiri tersedia di [devlog](/devlog/posts/eramba-cloudflare-tunnel).
 
 ### Pemetaan Proses ISO/IEC 27001 ke dalam Modul *Eramba Community*
 
-Berikut adalah pemanfaatan modul Eramba dengan tahapan implementasi yang dapat dimanfaatkan juga sebagai kertas kerja (Eramba, 2026a, 2026b, 2026c, 2026e):
+Berikut adalah pemanfaatan modul Eramba untuk tahapan implementasi dan kertas kerja (Eramba, 2026a, 2026b, 2026c, 2026e):
 
-| Proses ISMS (ISO/IEC 27001:2022) | Modul di *Eramba Community* | Manfaat Otomasi dan Tata Kelola |
+| Proses ISMS (ISO/IEC 27001:2022) | Modul di *Eramba Community* | Fungsi dalam Tata Kelola |
 | :--- | :--- | :--- |
-| **Inventarisasi Aset & Konteks (Klausul 4 & Annex A 5.9)** | **Business Units**, **Assets**, dan **Third Parties** | Menghubungkan aset informasi langsung ke unit bisnis, pemilik aset (*owner*), dan tingkat kritikalitasnya secara terpusat. |
+| **Inventarisasi Aset & Konteks (Klausul 4 & Annex A 5.9)** | **Business Units**, **Assets**, dan **Third Parties** | Menghubungkan aset informasi ke unit bisnis, pemilik aset (*owner*), dan tingkat kritikalitasnya dalam satu sistem. |
 | **Kebijakan & Pengendalian Dokumen (Klausul 5.2 & 7.5)** | **Policy Management** | Menyimpan kebijakan dan SOP dengan kontrol versi, pembuatan catatan peninjauan otomatis (*review records*), serta pelacakan distribusi kebijakan. |
 | **Penilaian & Perlakuan Risiko (Klausul 6.1.2 & 6.1.3)** | **Risk Management** | Menghitung skor risiko bawaan (*inherent risk*) dan risiko sisa (*residual risk*) berdasarkan matriks kemungkinan dan dampak, serta menautkannya ke kontrol mitigasi. |
-| **Kepatuhan Annex A & *SoA* (Klausul 6.1.3 & Annex A)** | **Compliance Management** & **Internal Controls** | Memetakan 93 kontrol ISO/IEC 27001:2022 ke kontrol internal organisasi, lengkap dengan bukti implementasi (*evidence*) dan status kepatuhan untuk menghasilkan draf *SoA*. Draf tetap memerlukan justifikasi dan persetujuan manusia. |
+| **Kepatuhan Annex A & *SoA* (Klausul 6.1.3 & Annex A)** | **Compliance Management** & **Internal Controls** | Memetakan 93 kontrol ISO/IEC 27001:2022 ke kontrol internal organisasi, disertai bukti implementasi (*evidence*) dan status kepatuhan untuk menghasilkan draf *SoA*. Draf tetap memerlukan justifikasi dan persetujuan manusia. |
 | **Audit Internal (9.2) & bukti Tinjauan Manajemen (9.3)** | **Internal Controls / Audits**, **Compliance Findings**, dan **Projects** | Menjadwalkan pengujian kontrol, mencatat temuan ketidaksesuaian (*non-conformity*), dan memantau tindakan korektif. Keputusan tinjauan manajemen tetap diambil manusia dengan bukti dari Eramba (ISO, 2018a). |
 | **Pengecualian & Insiden (Klausul 6.1 & Annex A 5.24)** | **Exception Management** & **Incident Management** | Mencatat deviasi kebijakan yang disetujui manajemen beserta tanggal kedaluwarsanya, serta mendokumentasikan insiden keamanan yang terhubung ke *Risk Register*. |
 
-### Keunggulan Strategis Penggunaan *Eramba Community*:
-* **Keterlacakan (*Traceability*) Otomatis:** Saat auditor menanyakan mengapa kontrol tertentu diterapkan, pengelola ISMS dapat menunjukkan relasi langsung dari **Aset > Risiko > Kontrol Internal > Bukti Audit** dalam satu sistem.
-* **Notifikasi dan Akuntabilitas:** Eramba dapat mengirimkan notifikasi surel bawaan kepada pemilik risiko, pemilik kontrol, atau peninjau ketika jadwal tinjauan atau tenggat tindakan mendekati. Notifikasi berbasis *Dynamic Status* kustom, REST API, *reporting*, dan *automation* merupakan fitur Enterprise; di Community, tim perlu mengandalkan notifikasi dasar dan proses manual (Eramba, 2026d).
-* **Efisiensi Biaya:** Karena menggunakan lisensi *Community Edition*, organisasi dapat mengalokasikan anggaran lebih besar pada peningkatan kapabilitas teknis dan pelatihan SDM tanpa terbebani biaya lisensi perangkat lunak GRC komersial di tahap awal. Perlu diingat bahwa biaya operasional self-hosting—server, pemeliharaan, dan peningkatan versi—tetap ada.
+### Manfaat Penggunaan *Eramba Community*
+* **Keterlacakan (*Traceability*):** Saat auditor menanyakan alasan penerapan suatu kontrol, pengelola ISMS dapat menunjukkan relasi **Aset > Risiko > Kontrol Internal > Bukti Audit** dalam satu sistem.
+* **Notifikasi dan Akuntabilitas:** Eramba dapat mengirimkan notifikasi surel untuk kejadian tertentu kepada pemilik risiko, pemilik kontrol, atau peninjau. Notifikasi berbasis *Dynamic Status* kustom, REST API, *reporting*, dan *automation* merupakan fitur Enterprise; di Community, tim menggunakan notifikasi dasar dan proses manual (Eramba, 2026d).
+* **Biaya Lisensi:** *Community Edition* tidak memerlukan biaya lisensi. Biaya operasional self-hosting—server, pemeliharaan, dan peningkatan versi—tetap ada.
 
 ### Batasan *Eramba Community*
 
-Eramba Community mencakup empat dari tujuh use case: Risk Management, Compliance Management, Data Privacy, dan Incident Management. Use case Awareness, Account Reviews, dan Online Assessments, serta fitur seperti notifikasi kustom, REST API, *reporting*, dan *automation*, tersedia di Enterprise (Eramba, 2026d). Karena itu, otomasi di Community paling tepat diarahkan pada konsistensi data dan penautan risiko–kontrol–bukti, bukan pada orkestrasi proses tanpa sentuhan manusia.
+Eramba Community mencakup empat dari tujuh use case: Risk Management, Compliance Management, Data Privacy, dan Incident Management. Use case Awareness, Account Reviews, dan Online Assessments, serta fitur seperti notifikasi kustom, REST API, *reporting*, dan *automation*, tersedia di Enterprise (Eramba, 2026d). Otomasi di Community dapat difokuskan pada konsistensi data dan penautan risiko–kontrol–bukti; fitur orkestrasi lanjutan tersedia di Enterprise.
 
 ---
 
 ## 8. Penutup dan Langkah Selanjutnya
 
-Fase persiapan implementasi ISO/IEC 27001 diperlukan untuk memastikan keamanan informasi berjalan selaras dengan kebutuhan bisnis. Dengan menetapkan *timeline* yang realistis (12–16 minggu), mematuhi urutan dependensi antarklausul, memisahkan *output* wajib dari dokumen pendukung, serta memanfaatkan platform otomasi seperti **Eramba Community Edition**, organisasi dapat membangun ISMS yang ramping, terukur, dan berkelanjutan. Bagian berikutnya dari seri ini akan membahas penilaian risiko dan penyusunan SoA secara lebih rinci, termasuk contoh kriteria risiko, skenario, dan pemetaan kontrol Annex A ke risiko nyata.
+Fase persiapan implementasi ISO/IEC 27001 menetapkan dasar bagi keamanan informasi yang selaras dengan kebutuhan bisnis. Dengan menetapkan *timeline* 12–16 minggu, mengikuti urutan dependensi antarklausul, memisahkan *output* wajib dari dokumen pendukung, serta menggunakan platform seperti **Eramba Community Edition**, organisasi dapat membangun ISMS yang terdokumentasi dan dapat dievaluasi. Bagian berikutnya dari seri ini akan membahas penilaian risiko dan penyusunan SoA, termasuk contoh kriteria risiko, skenario, dan pemetaan kontrol Annex A ke risiko nyata.
 
 Artikel ini adalah panduan praktik, bukan pengganti audit, nasihat hukum, atau penilaian risiko independen. Setiap organisasi perlu menyesuaikan pendekatan dengan konteks, regulasi, dan toleransi risikonya.
 
